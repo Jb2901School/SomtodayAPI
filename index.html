@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Somtoday Login</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0e0f14;
+      --surface: #16181f;
+      --surface2: #1e2029;
+      --border: #2a2d38;
+      --accent: #4f7dff;
+      --accent-glow: rgba(79, 125, 255, 0.15);
+      --text: #e8eaf2;
+      --muted: #6b7194;
+      --green: #3ecf8e;
+      --red: #f56565;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(79,125,255,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--accent), #7c5cfc);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .logo-text { font-size: 20px; font-weight: 600; letter-spacing: -0.3px; }
+    .logo-sub { font-size: 12px; color: var(--muted); font-weight: 400; }
+
+    h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.4px; margin-bottom: 6px; }
+
+    .subtitle { font-size: 14px; color: var(--muted); margin-bottom: 28px; line-height: 1.5; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .input-wrap { position: relative; margin-bottom: 18px; }
+
+    input, select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .search-row { display: flex; gap: 8px; margin-bottom: 18px; }
+    .search-row input { margin-bottom: 0; }
+
+    .btn {
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      width: 100%;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 12px;
+      margin-top: 4px;
+    }
+
+    .btn-primary:hover { background: #3d6be8; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover { background: var(--border); }
+
+    .school-list {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      max-height: 160px;
+      overflow-y: auto;
+      margin-bottom: 18px;
+    }
+
+    .school-item {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+
+    .school-item:last-child { border-bottom: none; }
+    .school-item:hover { background: var(--border); }
+    .school-item.selected { background: var(--accent-glow); color: var(--accent); }
+    .school-item .school-city { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .status {
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.5;
+    }
+
+    .status.error { background: rgba(245,101,101,0.1); border: 1px solid rgba(245,101,101,0.25); color: var(--red); display: flex; }
+    .status.success { background: rgba(62,207,142,0.1); border: 1px solid rgba(62,207,142,0.25); color: var(--green); display: flex; }
+    .status.info { background: var(--accent-glow); border: 1px solid rgba(79,125,255,0.25); color: var(--accent); display: flex; }
+
+    .result-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 16px;
+      display: none;
+    }
+
+    .result-card.visible { display: block; }
+    .result-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+    .result-value { font-size: 28px; font-weight: 600; letter-spacing: -0.3px; }
+
+    .result-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+
+    .result-meta-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .result-meta-item .label { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+    .result-meta-item .value { font-size: 13px; font-weight: 500; font-family: 'DM Mono', monospace; color: var(--text); word-break: break-all; }
+
+    .step { display: none; }
+    .step.active { display: block; }
+
+    .step-indicator { display: flex; gap: 6px; margin-bottom: 24px; }
+    .step-dot { height: 3px; flex: 1; border-radius: 99px; background: var(--border); transition: background 0.3s; }
+    .step-dot.done { background: var(--accent); }
+
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+    .warning-box {
+      background: rgba(255, 170, 0, 0.07);
+      border: 1px solid rgba(255, 170, 0, 0.2);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #d4a017;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .proxy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(62,207,142,0.1);
+      border: 1px solid rgba(62,207,142,0.2);
+      color: var(--green);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      margin-left: 8px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">📚</div>
+    <div>
+      <div class="logo-text">Somtoday <span class="proxy-badge">● corsproxy.io</span></div>
+      <div class="logo-sub">Login Demo — geen server nodig</div>
+    </div>
+  </div>
+
+  <div class="step-indicator">
+    <div class="step-dot done" id="dot1"></div>
+    <div class="step-dot" id="dot2"></div>
+    <div class="step-dot" id="dot3"></div>
+  </div>
+
+  <!-- STAP 1: School zoeken -->
+  <div class="step active" id="step1">
+    <h1>Kies je school</h1>
+    <p class="subtitle">Zoek je school om in te loggen met je Somtoday-account.</p>
+
+    <div class="warning-box">
+      ⚠️ Demo van de onofficiële Somtoday API. Niet gebruiken in productie zonder toestemming.
+    </div>
+
+    <label>Zoek school</label>
+    <div class="search-row">
+      <input type="text" id="schoolSearch" placeholder="bv. Stedelijk Gymnasium..." autocomplete="off" />
+      <button class="btn btn-secondary" onclick="searchSchool()">Zoeken</button>
+    </div>
+
+    <div id="schoolListWrap" style="display:none;">
+      <label>Resultaten</label>
+      <div class="school-list" id="schoolList"></div>
+    </div>
+
+    <div id="statusStep1" class="status"></div>
+
+    <button class="btn btn-primary" id="step1Btn" onclick="goToStep2()" disabled>
+      Volgende →
+    </button>
+  </div>
+
+  <!-- STAP 2: Inloggen -->
+  <div class="step" id="step2">
+    <h1>Inloggen</h1>
+    <p class="subtitle">Je wordt doorgestuurd naar Somtoday. Na het inloggen kom je automatisch terug.</p>
+
+    <div id="selectedSchoolDisplay" style="
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    ">
+      <span style="color: var(--muted); font-size: 12px;">Geselecteerde school</span><br/>
+      <span id="selectedSchoolName" style="font-weight: 500;"></span>
+    </div>
+
+    <div id="statusStep2" class="status"></div>
+
+    <button class="btn btn-primary" id="loginBtn" onclick="startOAuth()">
+      🔐 Inloggen via Somtoday
+    </button>
+
+    <hr class="divider" />
+    <button class="btn btn-secondary" style="width:100%; text-align:center;" onclick="goToStep(1)">← Terug</button>
+  </div>
+
+  <!-- STAP 3: Resultaat -->
+  <div class="step" id="step3">
+    <h1>Ingelogd! 🎉</h1>
+    <p class="subtitle">Je Somtoday-gegevens zijn opgehaald.</p>
+
+    <div id="statusStep3" class="status"></div>
+
+    <div class="result-card" id="resultCard">
+      <div class="result-label">Jouw naam</div>
+      <div class="result-value" id="resultName">—</div>
+      <div class="result-meta" id="resultMeta"></div>
+    </div>
+
+    <hr class="divider" />
+    <button class="btn btn-secondary" style="width:100%; text-align:center; margin-top:8px;" onclick="reset()">↩ Opnieuw inloggen</button>
+  </div>
+</div>
+
+<script>
+  // ─── Config ───────────────────────────────────────────────────
+  const CLIENT_ID = 'D50E0C06-32D1-4B41-A137-A9A850C892C2';
+  const CORS = 'https://corsproxy.io/?url=';
+  const REDIRECT_URI = window.location.href.split('?')[0].split('#')[0];
+
+  function proxied(url) {
+    return CORS + encodeURIComponent(url);
+  }
+
+  let selectedSchool = null;
+  let allOrgs = [];
+
+  // ─── PKCE ─────────────────────────────────────────────────────
+  function b64url(buffer) {
+    return btoa(String.fromCharCode(...new Uint8Array(buffer)))
+      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+  }
+
+  async function generatePKCE() {
+    const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+    return { verifier, challenge: b64url(hash) };
+  }
+
+  // ─── UI helpers ───────────────────────────────────────────────
+  function showStatus(stepId, type, msg) {
+    const el = document.getElementById('status' + stepId);
+    el.className = 'status ' + type;
+    el.innerHTML = msg;
+  }
+
+  function goToStep(n) {
+    document.querySelectorAll('.step').forEach((s, i) => s.classList.toggle('active', i + 1 === n));
+    for (let i = 1; i <= 3; i++) document.getElementById('dot' + i).classList.toggle('done', i <= n);
+  }
+
+  // ─── Stap 1: school zoeken ────────────────────────────────────
+  async function loadOrgs() {
+    if (allOrgs.length) return allOrgs;
+    const r = await fetch(proxied('https://servers.somtoday.nl/organisaties.json'));
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const data = await r.json();
+    allOrgs = data.instellingen || [];
+    return allOrgs;
+  }
+
+  async function searchSchool() {
+    const q = document.getElementById('schoolSearch').value.trim().toLowerCase();
+    if (!q) return;
+    showStatus('Step1', 'info', '<span class="spinner"></span> Scholen ophalen…');
+    try {
+      const orgs = await loadOrgs();
+      const results = orgs.filter(o =>
+        o.naam.toLowerCase().includes(q) || (o.plaats || '').toLowerCase().includes(q)
+      ).slice(0, 15);
+
+      const wrap = document.getElementById('schoolListWrap');
+      const list = document.getElementById('schoolList');
+
+      if (!results.length) {
+        showStatus('Step1', 'error', '❌ Geen scholen gevonden. Probeer een andere zoekterm.');
+        wrap.style.display = 'none';
+        return;
+      }
+
+      document.getElementById('statusStep1').className = 'status';
+      list.innerHTML = results.map(s => `
+        <div class="school-item" data-uuid="${s.uuid}" data-naam="${s.naam}" data-plaats="${s.plaats||''}"
+          onclick="selectSchool(this)">
+          <div>${s.naam}</div>
+          <div class="school-city">${s.plaats || ''}</div>
+        </div>
+      `).join('');
+      wrap.style.display = 'block';
+    } catch (e) {
+      showStatus('Step1', 'error', '❌ Kon scholen niet ophalen: ' + e.message);
+    }
+  }
+
+  document.getElementById('schoolSearch').addEventListener('keydown', e => {
+    if (e.key === 'Enter') searchSchool();
+  });
+
+  function selectSchool(el) {
+    selectedSchool = { uuid: el.dataset.uuid, naam: el.dataset.naam, plaats: el.dataset.plaats };
+    document.querySelectorAll('.school-item').forEach(i => i.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('step1Btn').disabled = false;
+    showStatus('Step1', 'success', `✓ Geselecteerd: <strong>${selectedSchool.naam}</strong>`);
+  }
+
+  function goToStep2() {
+    if (!selectedSchool) return;
+    document.getElementById('selectedSchoolName').textContent =
+      selectedSchool.naam + (selectedSchool.plaats ? ` — ${selectedSchool.plaats}` : '');
+    goToStep(2);
+  }
+
+  // ─── Stap 2: OAuth ────────────────────────────────────────────
+  async function startOAuth() {
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Doorsturen…';
+
+    const { verifier, challenge } = await generatePKCE();
+    sessionStorage.setItem('pkce_verifier', verifier);
+    sessionStorage.setItem('school_uuid', selectedSchool.uuid);
+    sessionStorage.setItem('school_naam', selectedSchool.naam);
+
+    const params = new URLSearchParams({
+      redirect_uri: REDIRECT_URI,
+      client_id: CLIENT_ID,
+      response_type: 'code',
+      tenant_uuid: selectedSchool.uuid,
+      scope: 'openid',
+      code_challenge: challenge,
+      code_challenge_method: 'S256',
+    });
+
+    window.location.href = `https://somtoday.nl/oauth2/authorize?${params}`;
+  }
+
+  // ─── Stap 3: callback ─────────────────────────────────────────
+  async function handleCallback() {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    const error = params.get('error');
+    if (!code && !error) return;
+
+    window.history.replaceState({}, '', '/');
+    goToStep(3);
+
+    if (error) {
+      showStatus('Step3', 'error', `❌ Inloggen mislukt: ${error}`);
+      return;
+    }
+
+    const verifier = sessionStorage.getItem('pkce_verifier');
+    const schoolNaam = sessionStorage.getItem('school_naam');
+    showStatus('Step3', 'info', '<span class="spinner"></span> Token ophalen…');
+
+    try {
+      // Token via CORS proxy
+      const tokenResp = await fetch(proxied('https://production.somtoday.nl/oauth2/token'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          grant_type: 'authorization_code',
+          redirect_uri: REDIRECT_URI,
+          code_verifier: verifier,
+          code,
+          client_id: CLIENT_ID,
+        }),
+      });
+
+      if (!tokenResp.ok) throw new Error(`Token fout: ${tokenResp.status} — ${await tokenResp.text()}`);
+
+      const { access_token, somtoday_api_url } = await tokenResp.json();
+      const apiBase = somtoday_api_url || 'https://production.somtoday.nl';
+
+      showStatus('Step3', 'info', '<span class="spinner"></span> Leerlinggegevens ophalen…');
+
+      // API via CORS proxy
+      const apiResp = await fetch(proxied(apiBase + '/rest/v1/leerlingen'), {
+        headers: { Authorization: `Bearer ${access_token}`, Accept: 'application/json' },
+      });
+
+      if (!apiResp.ok) throw new Error(`API fout: ${apiResp.status}`);
+
+      const leerlingData = await apiResp.json();
+      const l = leerlingData.items?.[0];
+      if (!l) throw new Error('Geen leerlingdata ontvangen.');
+
+      const naam = [l.roepnaam, l.tussenvoegsel, l.achternaam].filter(Boolean).join(' ');
+
+      document.getElementById('statusStep3').className = 'status';
+      const rc = document.getElementById('resultCard');
+      rc.classList.add('visible');
+      document.getElementById('resultName').textContent = naam || '(naam onbekend)';
+
+      document.getElementById('resultMeta').innerHTML = [
+        { label: 'School', value: schoolNaam },
+        { label: 'Leerlingnummer', value: l.leerlingnummer || '—' },
+        { label: 'Geboortedatum', value: l.geboortedatum || '—' },
+        { label: 'Email', value: l.emailAdres || '—' },
+      ].map(m => `
+        <div class="result-meta-item">
+          <div class="label">${m.label}</div>
+          <div class="value">${m.value}</div>
+        </div>
+      `).join('');
+
+    } catch (e) {
+      showStatus('Step3', 'error', `❌ ${e.message}`);
+    }
+
+    sessionStorage.removeItem('pkce_verifier');
+    sessionStorage.removeItem('school_uuid');
+    sessionStorage.removeItem('school_naam');
+  }
+
+  function reset() {
+    selectedSchool = null;
+    document.getElementById('step1Btn').disabled = true;
+    document.getElementById('schoolListWrap').style.display = 'none';
+    document.getElementById('schoolSearch').value = '';
+    document.getElementById('statusStep1').className = 'status';
+    document.getElementById('resultCard').classList.remove('visible');
+    document.getElementById('loginBtn').disabled = false;
+    document.getElementById('loginBtn').innerHTML = '🔐 Inloggen via Somtoday';
+    goToStep(1);
+  }
+
+  handleCallback();
+</script>
+</body>
+</html>
